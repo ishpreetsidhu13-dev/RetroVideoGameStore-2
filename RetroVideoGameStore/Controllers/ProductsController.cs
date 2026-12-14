@@ -2,8 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using RetroVideoGameStore.Data;
 using Microsoft.AspNetCore.Authorization;
+using RetroVideoGameStore.Data;
 using RetroVideoGameStore.Models;
 
 [Authorize(Roles = "Administrator")]
@@ -20,7 +20,9 @@ public class ProductsController : Controller
     public async Task<IActionResult> Index()
     {
         return View(await _context.Products
-            .OrderBy(p => p.Name).ToListAsync());
+            .Include(p => p.Category)
+            .OrderBy(p => p.Name)
+            .ToListAsync());
     }
 
     // GET: Products/Details/5
@@ -33,6 +35,7 @@ public class ProductsController : Controller
         }
 
         var product = await _context.Products
+            .Include(p => p.Category)
             .FirstOrDefaultAsync(m => m.Id == id);
 
         if (product == null)
@@ -47,7 +50,8 @@ public class ProductsController : Controller
     public IActionResult Create()
     {
         ViewData["CategoryId"] = new SelectList(
-            _context.Categories.OrderBy(c => c.Name), "Id", "Name");
+            _context.Categories.OrderBy(c => c.Name),
+            "Id", "Name");
 
         return View();
     }
@@ -61,7 +65,15 @@ public class ProductsController : Controller
     {
         if (Photo != null && !ValidPhoto(Photo))
         {
-            ModelState.AddModelError("Photo", "Please select a valid image.");
+            ModelState.AddModelError(
+                "Photo", "Please select a valid image.");
+        }
+
+        if (!await _context.Categories.AnyAsync(
+            c => c.Id == product.CategoryId))
+        {
+            ModelState.AddModelError(
+                "CategoryId", "Please select a valid category.");
         }
 
         if (ModelState.IsValid)
@@ -109,7 +121,8 @@ public class ProductsController : Controller
     // POST: Products/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id,
+    public async Task<IActionResult> Edit(
+        int id,
         [Bind("Id,Name,Price,CategoryId,Description")] Product product,
         IFormFile? Photo)
     {
@@ -127,7 +140,15 @@ public class ProductsController : Controller
 
         if (Photo != null && !ValidPhoto(Photo))
         {
-            ModelState.AddModelError("Photo", "Please select a valid image.");
+            ModelState.AddModelError(
+                "Photo", "Please select a valid image.");
+        }
+
+        if (!await _context.Categories.AnyAsync(
+            c => c.Id == product.CategoryId))
+        {
+            ModelState.AddModelError(
+                "CategoryId", "Please select a valid category.");
         }
 
         if (ModelState.IsValid)
@@ -137,6 +158,7 @@ public class ProductsController : Controller
             existingProduct.CategoryId = product.CategoryId;
             existingProduct.Description = product.Description;
 
+            // Process a new image only when one is selected
             if (Photo != null && Photo.Length > 0)
             {
                 existingProduct.Photo = await SavePhoto(Photo);
@@ -165,6 +187,7 @@ public class ProductsController : Controller
         }
 
         var product = await _context.Products
+            .Include(p => p.Category)
             .FirstOrDefaultAsync(m => m.Id == id);
 
         if (product == null)
@@ -192,28 +215,38 @@ public class ProductsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    // Validate uploaded image
     private bool ValidPhoto(IFormFile photo)
     {
-        var extension = Path.GetExtension(photo.FileName).ToLower();
+        var extension = Path.GetExtension(photo.FileName)
+            .ToLowerInvariant();
 
         return photo.Length > 0 &&
-            (extension == ".jpg" || extension == ".jpeg" ||
-             extension == ".png" || extension == ".webp");
+               photo.Length <= 5 * 1024 * 1024 &&
+               (extension == ".jpg" ||
+                extension == ".jpeg" ||
+                extension == ".png" ||
+                extension == ".webp");
     }
 
+    // Process and save uploaded image
     private async Task<string> SavePhoto(IFormFile photo)
     {
-        var fileName = Guid.NewGuid() + Path.GetExtension(photo.FileName);
+        var fileName = Guid.NewGuid() +
+            Path.GetExtension(photo.FileName);
 
         var uploadFolder = Path.Combine(
             Directory.GetCurrentDirectory(),
-            "wwwroot", "img", "product-uploads");
+            "wwwroot",
+            "img",
+            "product-uploads");
 
         Directory.CreateDirectory(uploadFolder);
 
         var uploadPath = Path.Combine(uploadFolder, fileName);
 
-        using var stream = new FileStream(uploadPath, FileMode.Create);
+        using var stream = new FileStream(
+            uploadPath, FileMode.Create);
 
         await photo.CopyToAsync(stream);
 

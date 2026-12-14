@@ -1,0 +1,60 @@
+﻿
+@model IEnumerable<RetroVideoGameStore.Models.Product>
+
+@{
+    ViewData["Title"] = "Browse Games";
+}
+
+<h1>@ViewBag.CategoryName</h1>
+
+<a asp-action="Index">Back to Categories</a>
+
+<div class="row mt-3">
+
+    @foreach (var product in Model)
+    {
+        <div class="col-md-4 mb-3">
+            <div class="card h-100">
+
+                @if (!string.IsNullOrEmpty(product.Photo))
+                {
+                    <img src="~/img/product-uploads/@product.Photo"
+                         class="card-img-top"
+                         alt="@product.Name" />
+                }
+
+                <div class="card-body">
+
+                    <h3>@product.Name</h3>
+
+                    <p>@product.Description</p>
+
+                    <p>$@product.Price.ToString("0.00")</p>
+
+                    <form asp-action="AddToCart" method="post">
+
+                        <input type="hidden"
+                               name="ProductId"
+                               value="@product.Id" />
+
+                        <input type="number"
+                               name="Quantity"
+                               value="1"
+                               min="1"
+                               max="99"
+                               class="form-control mb-3"
+                               aria-label="Quantity" />
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Add to Cart
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
