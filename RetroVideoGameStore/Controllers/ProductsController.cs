@@ -1,8 +1,9 @@
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using RetroVideoGameStore.Models;
 using RetroVideoGameStore.Data;
+using RetroVideoGameStore.Models;
 
 public class ProductsController : Controller
 {
@@ -13,13 +14,14 @@ public class ProductsController : Controller
         _context = context;
     }
 
-    // GET: PRODUCTS
-    public async Task<IActionResult> Index()    
+    // GET: Products
+    public async Task<IActionResult> Index()
     {
-        return View(await _context.Products.ToListAsync());
+        return View(await _context.Products
+            .OrderBy(p => p.Name).ToListAsync());
     }
 
-    // GET: PRODUCTS/Details/5
+    // GET: Products/Details/5
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
@@ -29,6 +31,7 @@ public class ProductsController : Controller
 
         var product = await _context.Products
             .FirstOrDefaultAsync(m => m.Id == id);
+
         if (product == null)
         {
             return NotFound();
@@ -37,29 +40,48 @@ public class ProductsController : Controller
         return View(product);
     }
 
-    // GET: PRODUCTS/Create
+    // GET: Products/Create
     public IActionResult Create()
     {
+        ViewData["CategoryId"] = new SelectList(
+            _context.Categories.OrderBy(c => c.Name), "Id", "Name");
+
         return View();
     }
 
-    // POST: PRODUCTS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // POST: Products/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,Name,Price,CategoryId,Photo,Description,Category")] Product product)
+    public async Task<IActionResult> Create(
+        [Bind("Id,Name,Price,CategoryId,Description")] Product product,
+        IFormFile? Photo)
     {
+        if (Photo != null && !ValidPhoto(Photo))
+        {
+            ModelState.AddModelError("Photo", "Please select a valid image.");
+        }
+
         if (ModelState.IsValid)
         {
+            if (Photo != null && Photo.Length > 0)
+            {
+                product.Photo = await SavePhoto(Photo);
+            }
+
             _context.Add(product);
             await _context.SaveChangesAsync();
+
             return RedirectToAction(nameof(Index));
         }
+
+        ViewData["CategoryId"] = new SelectList(
+            _context.Categories.OrderBy(c => c.Name),
+            "Id", "Name", product.CategoryId);
+
         return View(product);
     }
 
-    // GET: PRODUCTS/Edit/5
+    // GET: Products/Edit/5
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -68,49 +90,70 @@ public class ProductsController : Controller
         }
 
         var product = await _context.Products.FindAsync(id);
+
         if (product == null)
         {
             return NotFound();
         }
+
+        ViewData["CategoryId"] = new SelectList(
+            _context.Categories.OrderBy(c => c.Name),
+            "Id", "Name", product.CategoryId);
+
         return View(product);
     }
 
-    // POST: PRODUCTS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // POST: Products/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,Name,Price,CategoryId,Photo,Description,Category")] Product product)
+    public async Task<IActionResult> Edit(int id,
+        [Bind("Id,Name,Price,CategoryId,Description")] Product product,
+        IFormFile? Photo)
     {
         if (id != product.Id)
         {
             return NotFound();
         }
 
+        var existingProduct = await _context.Products.FindAsync(id);
+
+        if (existingProduct == null)
+        {
+            return NotFound();
+        }
+
+        if (Photo != null && !ValidPhoto(Photo))
+        {
+            ModelState.AddModelError("Photo", "Please select a valid image.");
+        }
+
         if (ModelState.IsValid)
         {
-            try
+            existingProduct.Name = product.Name;
+            existingProduct.Price = product.Price;
+            existingProduct.CategoryId = product.CategoryId;
+            existingProduct.Description = product.Description;
+
+            if (Photo != null && Photo.Length > 0)
             {
-                _context.Update(product);
-                await _context.SaveChangesAsync();
+                existingProduct.Photo = await SavePhoto(Photo);
             }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!ProductExists(product.Id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
+
+            await _context.SaveChangesAsync();
+
             return RedirectToAction(nameof(Index));
         }
+
+        product.Photo = existingProduct.Photo;
+
+        ViewData["CategoryId"] = new SelectList(
+            _context.Categories.OrderBy(c => c.Name),
+            "Id", "Name", product.CategoryId);
+
         return View(product);
     }
 
-    // GET: PRODUCTS/Delete/5
+    // GET: Products/Delete/5
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -120,6 +163,7 @@ public class ProductsController : Controller
 
         var product = await _context.Products
             .FirstOrDefaultAsync(m => m.Id == id);
+
         if (product == null)
         {
             return NotFound();
@@ -128,23 +172,48 @@ public class ProductsController : Controller
         return View(product);
     }
 
-    // POST: PRODUCTS/Delete/5
+    // POST: Products/Delete/5
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> DeleteConfirmed(int? id)
+    public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var product = await _context.Products.FindAsync(id);
+
         if (product != null)
         {
             _context.Products.Remove(product);
         }
 
         await _context.SaveChangesAsync();
+
         return RedirectToAction(nameof(Index));
     }
 
-    private bool ProductExists(int? id)
+    private bool ValidPhoto(IFormFile photo)
     {
-        return _context.Products.Any(e => e.Id == id);
+        var extension = Path.GetExtension(photo.FileName).ToLower();
+
+        return photo.Length > 0 &&
+            (extension == ".jpg" || extension == ".jpeg" ||
+             extension == ".png" || extension == ".webp");
+    }
+
+    private async Task<string> SavePhoto(IFormFile photo)
+    {
+        var fileName = Guid.NewGuid() + Path.GetExtension(photo.FileName);
+
+        var uploadFolder = Path.Combine(
+            Directory.GetCurrentDirectory(),
+            "wwwroot", "img", "product-uploads");
+
+        Directory.CreateDirectory(uploadFolder);
+
+        var uploadPath = Path.Combine(uploadFolder, fileName);
+
+        using var stream = new FileStream(uploadPath, FileMode.Create);
+
+        await photo.CopyToAsync(stream);
+
+        return fileName;
     }
 }
