@@ -3,8 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using RetroVideoGameStore.Data;
+using Microsoft.AspNetCore.Authorization;
 using RetroVideoGameStore.Models;
 
+[Authorize(Roles = "Administrator")]
 public class ProductsController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -22,6 +24,7 @@ public class ProductsController : Controller
     }
 
     // GET: Products/Details/5
+    [AllowAnonymous]
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
