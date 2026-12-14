@@ -7,6 +7,13 @@
 
 <h1>Payment</h1>
 
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-warning">
+        @TempData["Error"]
+    </div>
+}
+
 <p>Order Number: @Model.Id</p>
 
 <h3>Order Summary</h3>
@@ -27,12 +34,17 @@
         @foreach (var item in Model.OrderDetails)
         {
             <tr>
+
                 <td>@item.ProductName</td>
+
                 <td>@item.Quantity</td>
+
                 <td>$@item.Price.ToString("0.00")</td>
+
                 <td>
-                    $@((item.Quantity * item.Price).ToString("0.00"))
+                    $@((item.Price * item.Quantity).ToString("0.00"))
                 </td>
+
             </tr>
         }
 
@@ -42,8 +54,19 @@
 
 <h3>Total: $@Model.OrderTotal.ToString("0.00") CAD</h3>
 
-<p>Payment integration will be enabled in the next step.</p>
+@if (!Model.IsPaid)
+{
+    <form asp-action="ProcessPayment"
+          asp-route-id="@Model.Id"
+          method="post">
 
-<a asp-action="Cart" class="btn btn-secondary">
+        <button type="submit" class="btn btn-success">
+            Pay with Stripe
+        </button>
+
+    </form>
+}
+
+<a asp-action="Cart" class="btn btn-secondary mt-3">
     Back to Cart
 </a>

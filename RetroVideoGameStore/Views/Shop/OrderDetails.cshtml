@@ -1,0 +1,70 @@
+﻿
+@model RetroVideoGameStore.Models.Order
+
+@{
+    ViewData["Title"] = "Order Details";
+}
+
+<h1>Order Details</h1>
+
+<div class="alert alert-success">
+    Payment completed successfully!
+</div>
+
+<p><strong>Order Number:</strong> @Model.Id</p>
+
+<p><strong>Date:</strong>
+    @Model.OrderDate.ToString("yyyy-MM-dd")
+</p>
+
+<h3>Shipping Information</h3>
+
+<p>@Model.FirstName @Model.LastName</p>
+
+<p>@Model.Address</p>
+
+<p>@Model.City, @Model.Province @Model.PostalCode</p>
+
+<h3>Purchased Games</h3>
+
+<table class="table">
+
+    <thead>
+        <tr>
+            <th>Game</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        @foreach (var item in Model.OrderDetails)
+        {
+            <tr>
+                <td>@item.ProductName</td>
+
+                <td>@item.Quantity</td>
+
+                <td>$@item.Price.ToString("0.00")</td>
+
+                <td>
+                    $@((item.Price * item.Quantity).ToString("0.00"))
+                </td>
+            </tr>
+        }
+
+    </tbody>
+
+</table>
+
+<h3>Total: $@Model.OrderTotal.ToString("0.00") CAD</h3>
+
+<a asp-action="Orders" class="btn btn-primary">
+    View Orders
+</a>
+
+<a asp-action="Index" class="btn btn-secondary">
+    Continue Shopping
+</a>
