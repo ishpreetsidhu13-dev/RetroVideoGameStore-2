@@ -45,21 +45,59 @@ if (!string.IsNullOrEmpty(clientId) &&
 var app = builder.Build();
 
 // Create Administrator and Customer roles
+
+// Create Administrator and Customer roles
 using (var scope = app.Services.CreateScope())
 {
     var roleManager = scope.ServiceProvider
         .GetRequiredService<RoleManager<IdentityRole>>();
 
+    var userManager = scope.ServiceProvider
+        .GetRequiredService<UserManager<IdentityUser>>();
+
     if (!await roleManager.RoleExistsAsync("Administrator"))
     {
-        await roleManager.CreateAsync(new IdentityRole("Administrator"));
+        await roleManager.CreateAsync(
+            new IdentityRole("Administrator"));
     }
 
     if (!await roleManager.RoleExistsAsync("Customer"))
     {
-        await roleManager.CreateAsync(new IdentityRole("Customer"));
+        await roleManager.CreateAsync(
+            new IdentityRole("Customer"));
+    }
+
+    // Configure administrator for local development
+    if (app.Environment.IsDevelopment())
+    {
+        var adminEmail = app.Configuration["Admin:Email"];
+
+        if (!string.IsNullOrEmpty(adminEmail))
+        {
+            var admin = await userManager.FindByEmailAsync(adminEmail);
+
+            if (admin != null)
+            {
+                if (!await userManager.IsInRoleAsync(
+                    admin, "Administrator"))
+                {
+                    await userManager.AddToRoleAsync(
+                        admin, "Administrator");
+                }
+
+                if (await userManager.IsInRoleAsync(
+                    admin, "Customer"))
+                {
+                    await userManager.RemoveFromRoleAsync(
+                        admin, "Customer");
+                }
+            }
+        }
     }
 }
+
+
+
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
