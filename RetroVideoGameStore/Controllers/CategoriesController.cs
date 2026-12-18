@@ -1,9 +1,8 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using RetroVideoGameStore.Models;
-using Microsoft.AspNetCore.Authorization;
 using RetroVideoGameStore.Data;
+using Microsoft.AspNetCore.Authorization;
 
 [Authorize(Roles = "Administrator")]
 public class CategoriesController : Controller
@@ -16,7 +15,7 @@ public class CategoriesController : Controller
     }
 
     // GET: CATEGORYS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index()
     {
         return View(await _context.Categories.ToListAsync());
     }
@@ -31,6 +30,7 @@ public class CategoriesController : Controller
 
         var category = await _context.Categories
             .FirstOrDefaultAsync(m => m.Id == id);
+
         if (category == null)
         {
             return NotFound();
@@ -58,6 +58,7 @@ public class CategoriesController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
         return View(category);
     }
 
@@ -70,10 +71,12 @@ public class CategoriesController : Controller
         }
 
         var category = await _context.Categories.FindAsync(id);
+
         if (category == null)
         {
             return NotFound();
         }
+
         return View(category);
     }
 
@@ -107,8 +110,10 @@ public class CategoriesController : Controller
                     throw;
                 }
             }
+
             return RedirectToAction(nameof(Index));
         }
+
         return View(category);
     }
 
@@ -122,6 +127,7 @@ public class CategoriesController : Controller
 
         var category = await _context.Categories
             .FirstOrDefaultAsync(m => m.Id == id);
+
         if (category == null)
         {
             return NotFound();
@@ -136,6 +142,7 @@ public class CategoriesController : Controller
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
         var category = await _context.Categories.FindAsync(id);
+
         if (category != null)
         {
             _context.Categories.Remove(category);

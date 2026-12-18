@@ -1,72 +1,10 @@
-﻿
-@model RetroVideoGameStore.Models.Order
-
-@{
-    ViewData["Title"] = "Payment";
-}
-
-<h1>Payment</h1>
-
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-warning">
-        @TempData["Error"]
+﻿<script src="https://js.stripe.com/endive/stripe.js"></script>
+<section>
+    <div>
+        <h3>Order Total</h3>
+        <h5>@String.Format("{0:C}", ViewBag.Total)</h5>
     </div>
-}
-
-<p>Order Number: @Model.Id</p>
-
-<h3>Order Summary</h3>
-
-<table class="table">
-
-    <thead>
-        <tr>
-            <th>Product</th>
-            <th>Quantity</th>
-            <th>Price</th>
-            <th>Total</th>
-        </tr>
-    </thead>
-
-    <tbody>
-
-        @foreach (var item in Model.OrderDetails)
-        {
-            <tr>
-
-                <td>@item.ProductName</td>
-
-                <td>@item.Quantity</td>
-
-                <td>$@item.Price.ToString("0.00")</td>
-
-                <td>
-                    $@((item.Price * item.Quantity).ToString("0.00"))
-                </td>
-
-            </tr>
-        }
-
-    </tbody>
-
-</table>
-
-<h3>Total: $@Model.OrderTotal.ToString("0.00") CAD</h3>
-
-@if (!Model.IsPaid)
-{
-    <form asp-action="ProcessPayment"
-          asp-route-id="@Model.Id"
-          method="post">
-
-        <button type="submit" class="btn btn-success">
-            Pay with Stripe
-        </button>
-
+    <form action="/Shop/ProcessPayment" method="POST">
+        <button type="submit" id="checkout-button" class="btn btn-primary">Checkout</button>
     </form>
-}
-
-<a asp-action="Cart" class="btn btn-secondary mt-3">
-    Back to Cart
-</a>
+</section>

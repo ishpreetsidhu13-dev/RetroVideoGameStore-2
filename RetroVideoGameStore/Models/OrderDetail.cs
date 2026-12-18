@@ -1,23 +1,27 @@
-﻿
-using Microsoft.EntityFrameworkCore;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace RetroVideoGameStore.Models
 {
     public class OrderDetail
     {
-        public int Id { get; set; }
+        public int OrderDetailId { get; set; }
 
-        public int OrderId { get; set; }
-
-        public Order? Order { get; set; }
-
-        public int ProductId { get; set; }
-
-        public string ProductName { get; set; } = "";
-
+        [Required]
         public int Quantity { get; set; }
 
-        [Precision(18, 2)]
-        public decimal Price { get; set; }
+        [Required]
+        public double Price { get; set; }
+
+        // FK
+        [Required]
+        public int OrderId { get; set; }
+
+        // FK
+        [Required]
+        public int ProductId { get; set; }
+
+        // parent refs
+        public Order? Order { get; set; }
+        public Product? Product { get; set; }
     }
 }

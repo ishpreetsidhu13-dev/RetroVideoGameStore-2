@@ -1,70 +1,70 @@
-
 @model IEnumerable<RetroVideoGameStore.Models.Product>
 
 @{
-    ViewData["Title"] = "Products";
+    ViewData["Title"] = "Index";
 }
 
 <h1>Products</h1>
 
 <p>
-    <a asp-action="Create" class="btn btn-primary">
-        Create New Product
-    </a>
+    <a asp-action="Create">Create New</a>
 </p>
-
-<table class="table">
-
+<table class="table table-striped table-hover">
     <thead>
         <tr>
-            <th>Photo</th>
-            <th>Name</th>
-            <th>Price</th>
-            <th>Category</th>
-            <th>Description</th>
-            <th>Actions</th>
+            <th>
+                @Html.DisplayNameFor(model => model.Name)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Price)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CategoryId)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Photo)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Description)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Category)
+            </th>
+            <th></th>
         </tr>
     </thead>
-
     <tbody>
-
         @foreach (var item in Model)
         {
             <tr>
-
                 <td>
-                    @if (!string.IsNullOrEmpty(item.Photo))
+                    @Html.DisplayFor(model => item.Name)
+                </td>
+                <td class="text-end">
+                    @Html.DisplayFor(model => item.Price)
+                </td>
+                <td>
+                    @Html.DisplayFor(model => item.CategoryId)
+                </td>
+                <td>
+                    @if (item.Photo != null)
                     {
-                        <img src="~/img/product-uploads/@item.Photo"
-                             width="100"
-                             alt="@item.Name" />
+                        <img src="~/img/product-uploads/@item.Photo" alt="Product image" class="img-thumbnail" />
                     }
+                    @* @Html.DisplayFor(model => item.Photo) *@
                 </td>
-
-                <td>@item.Name</td>
-
-                <td>$@item.Price.ToString("0.00")</td>
-
-                <td>@(item.Category?.Name)</td>
-
-                <td>@item.Description</td>
-
                 <td>
-
-                    <a asp-action="Edit"
-                       asp-route-id="@item.Id">Edit</a> |
-
-                    <a asp-action="Details"
-                       asp-route-id="@item.Id">Details</a> |
-
-                    <a asp-action="Delete"
-                       asp-route-id="@item.Id">Delete</a>
-
+                    @Html.DisplayFor(model => item.Description)
                 </td>
-
+                <td>
+                    @Html.DisplayFor(model => item.Category)
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                </td>
             </tr>
         }
-
     </tbody>
-
 </table>

@@ -1,5 +1,4 @@
-﻿
-@model RetroVideoGameStore.Models.Order
+﻿@model RetroVideoGameStore.Models.Order
 
 @{
     ViewData["Title"] = "Checkout";
@@ -7,80 +6,67 @@
 
 <h1>Checkout</h1>
 
-<h3>Shipping Information</h3>
-
+<hr />
 <div class="row">
-
-    <div class="col-md-6">
-
+    <div class="col-md-4">
         <form asp-action="Checkout" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-            <div asp-validation-summary="ModelOnly"
-                 class="text-danger"></div>
-
-            <div class="mb-3">
-                <label asp-for="FirstName"></label>
-                <input asp-for="FirstName" class="form-control" />
-                <span asp-validation-for="FirstName"
-                      class="text-danger"></span>
+            <div class="form-group">
+                <label asp-for="FirstName" class="control-label"></label>
+                <input required asp-for="FirstName" class="form-control" />
+                <span asp-validation-for="FirstName" class="text-danger"></span>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="LastName"></label>
-                <input asp-for="LastName" class="form-control" />
-                <span asp-validation-for="LastName"
-                      class="text-danger"></span>
+            <div class="form-group">
+                <label asp-for="LastName" class="control-label"></label>
+                <input required asp-for="LastName" class="form-control" />
+                <span asp-validation-for="LastName" class="text-danger"></span>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Address"></label>
-                <input asp-for="Address" class="form-control" />
-                <span asp-validation-for="Address"
-                      class="text-danger"></span>
+            <div class="form-group">
+                <label asp-for="Address" class="control-label"></label>
+                <textarea required asp-for="Address" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Address" class="text-danger"></span>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="City"></label>
-                <input asp-for="City" class="form-control" />
-                <span asp-validation-for="City"
-                      class="text-danger"></span>
+            <div class="form-group">
+                <label asp-for="City" class="control-label"></label>
+                <input required asp-for="City" class="form-control" />
+                <span asp-validation-for="City" class="text-danger"></span>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Province"></label>
-                <input asp-for="Province" class="form-control" />
-                <span asp-validation-for="Province"
-                      class="text-danger"></span>
+            <div class="form-group">
+                <label asp-for="Province" class="control-label"></label>
+                <select required asp-for="Province" class="form-control">
+                    <option value="AB">Alberta</option>
+                    <option value="BC">British Columbia</option>
+                    <option value="MB">Manitoba</option>
+                    <option value="NB">New Brunswick</option>
+                    <option value="NL">Newfoundland and Labrador</option>
+                    <option value="NS">Nova Scotia</option>
+                    <option value="ON">Ontario</option>
+                    <option value="PE">Prince Edward Island</option>
+                    <option value="QC">Quebec</option>
+                    <option value="SK">Saskatchewan</option>
+                </select>
+                <span asp-validation-for="Province" class="text-danger"></span>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="PostalCode"></label>
-                <input asp-for="PostalCode" class="form-control" />
-                <span asp-validation-for="PostalCode"
-                      class="text-danger"></span>
+            <div class="form-group">
+                <label asp-for="PostalCode" class="control-label"></label>
+                <input required asp-for="PostalCode" class="form-control" />
+                <span asp-validation-for="PostalCode" class="text-danger"></span>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Phone"></label>
-                <input asp-for="Phone" class="form-control" />
-                <span asp-validation-for="Phone"
-                      class="text-danger"></span>
+            <div class="form-group">
+                <label asp-for="Phone" class="control-label"></label>
+                <input required asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
             </div>
-
-            <h3>
-                Total: $@(((decimal)ViewBag.Total).ToString("0.00"))
-            </h3>
-
-            <button type="submit" class="btn btn-primary">
-                Continue to Payment
-            </button>
-
+            <div class="form-group">
+                <input type="submit" value="Proceed to payment" class="btn btn-primary" />
+            </div>
         </form>
-
     </div>
-
 </div>
-
-@section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
