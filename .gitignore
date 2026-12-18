@@ -361,3 +361,19 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+/RetroVideoGameStore/Views/Shop/Browse.cshtml.cs
+/RetroVideoGameStore/Data/Migrations/20261214214456_CreateOrdersAndOrderDetailsTables.Designer.cs
+/RetroVideoGameStore/Data/Migrations/20261214212613_CreateCartsTable.cs
+/RetroVideoGameStore/Data/Migrations/20261214212613_CreateCartsTable.Designer.cs
+/RetroVideoGameStore/Data/Migrations/20261214214456_CreateOrdersAndOrderDetailsTables.cs
+/RetroVideoGameStore/Data/Migrations/20261214212613_CreateCartsTable.cs
+/RetroVideoGameStore/Data/Migrations/20261214212613_CreateCartsTable.Designer.cs
+/RetroVideoGameStore/Data/Migrations/20261214214456_CreateOrdersAndOrderDetailsTables.cs
+/RetroVideoGameStore/Data/Migrations/20261214212613_CreateCartsTable.cs
+/RetroVideoGameStore/Data/Migrations/20261214212613_CreateCartsTable.Designer.cs
+/RetroVideoGameStore/Data/Migrations/20261214214456_CreateOrdersAndOrderDetailsTables.cs
+/RetroVideoGameStore/Data/Migrations/20261214212613_CreateCartsTable.cs
+/RetroVideoGameStore/Data/Migrations/20261214212613_CreateCartsTable.cs
+/RetroVideoGameStore/Views/Shop/Payment.cshtml.cs
+/RetroVideoGameStore/Views/Shop/Cart.cshtml.cs
+/RetroVideoGameStore/Views/Shop/Checkout.cshtml.cs
